@@ -1,0 +1,207 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id             String    @id @default(cuid())
+  username       String    @unique
+  email          String?   @unique
+  phone          String?   @unique
+  name           String
+  bio            String?
+  avatar         String?
+  website        String?
+  isVerified     Boolean   @default(false)
+  isPrivate      Boolean   @default(false)
+  refreshToken   String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  password       String
+
+  posts          Post[]
+  stories        Story[]
+  comments       Comment[]
+  reactions      Reaction[]
+
+  followers      Follow[]  @relation("Following")
+  following      Follow[]  @relation("Follower")
+
+  sentMessages       Message[]      @relation("MessageSender")
+  conversationUsers  ConversationUser[]
+
+  notifications      Notification[] @relation("NotificationReceiver")
+  triggeredNotifications Notification[] @relation("NotificationTrigger")
+
+  storyViews     StoryView[]
+  tipsReceived   Tip[]      @relation("TipReceiver")
+  tipsSent       Tip[]      @relation("TipSender")
+}
+
+model Post {
+  id          String     @id @default(cuid())
+  caption     String?
+  mediaUrl    String?
+  mediaType   String?    // 'image' | 'video'
+  location    String?
+  isArchived  Boolean    @default(false)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  authorId    String
+  author      User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  comments    Comment[]
+  reactions   Reaction[]
+  notifications Notification[]
+}
+
+model Story {
+  id          String      @id @default(cuid())
+  mediaUrl    String
+  mediaType   String      // 'image' | 'video' | 'text'
+  textContent String?
+  bgColor     String?
+  duration    Int         @default(5000)
+  expiresAt   DateTime
+  createdAt   DateTime    @default(now())
+
+  authorId    String
+  author      User        @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  views       StoryView[]
+}
+
+model StoryView {
+  id        String   @id @default(cuid())
+  storyId   String
+  userId    String
+  viewedAt  DateTime @default(now())
+
+  story     Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([storyId, userId])
+}
+
+model Comment {
+  id        String    @id @default(cuid())
+  content   String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  postId    String
+  post      Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  authorId  String
+  author    User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  parentId  String?
+  parent    Comment?  @relation("CommentReplies", fields: [parentId], references: [id])
+  replies   Comment[] @relation("CommentReplies")
+
+  notifications Notification[]
+}
+
+model Reaction {
+  id        String   @id @default(cuid())
+  emoji     String   // ❤️ 😂 😮 😢 😡 👏
+  createdAt DateTime @default(now())
+
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+}
+
+model Follow {
+  id          String   @id @default(cuid())
+  createdAt   DateTime @default(now())
+
+  followerId  String
+  follower    User     @relation("Follower", fields: [followerId], references: [id], onDelete: Cascade)
+
+  followingId String
+  following   User     @relation("Following", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId, followingId])
+}
+
+model Conversation {
+  id        String   @id @default(cuid())
+  name      String?
+  isGroup   Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users     ConversationUser[]
+  messages  Message[]
+}
+
+model ConversationUser {
+  id             String       @id @default(cuid())
+  conversationId String
+  userId         String
+  joinedAt       DateTime     @default(now())
+  lastReadAt     DateTime?
+
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, userId])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  content        String
+  mediaUrl       String?
+  mediaType      String?
+  isRead         Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  senderId       String
+  sender         User         @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+}
+
+model Notification {
+  id          String   @id @default(cuid())
+  type        String   // 'like' | 'comment' | 'follow' | 'mention' | 'reply' | 'tip'
+  isRead      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  receiverId  String
+  receiver    User     @relation("NotificationReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  triggeredById String
+  triggeredBy   User   @relation("NotificationTrigger", fields: [triggeredById], references: [id], onDelete: Cascade)
+
+  postId      String?
+  post        Post?    @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  commentId   String?
+  comment     Comment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+}
+
+model Tip {
+  id         String   @id @default(cuid())
+  amount     Float
+  currency   String   @default("USD")
+  message    String?
+  createdAt  DateTime @default(now())
+
+  receiverId String
+  receiver   User     @relation("TipReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  senderId   String
+  sender     User     @relation("TipSender", fields: [senderId], references: [id], onDelete: Cascade)
+}

@@ -1,0 +1,84 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-gray-950 text-white;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    overscroll-behavior: none;
+  }
+
+  ::-webkit-scrollbar {
+    display: none;
+  }
+
+  input, textarea {
+    @apply outline-none;
+  }
+}
+
+@layer components {
+  .vibe-gradient {
+    background: linear-gradient(135deg, #7C3AED, #EC4899);
+  }
+
+  .story-ring {
+    background: linear-gradient(45deg, #7C3AED, #EC4899, #F59E0B);
+    padding: 2px;
+    border-radius: 9999px;
+  }
+
+  .story-ring-inner {
+    background: #030712;
+    border-radius: 9999px;
+    padding: 2px;
+  }
+
+  .story-ring-viewed {
+    background: #374151;
+    padding: 2px;
+    border-radius: 9999px;
+  }
+
+  .btn-primary {
+    @apply vibe-gradient text-white font-semibold py-3 px-6 rounded-xl transition-opacity active:opacity-80;
+  }
+
+  .btn-secondary {
+    @apply bg-gray-800 text-white font-semibold py-3 px-6 rounded-xl transition-colors hover:bg-gray-700 active:bg-gray-600;
+  }
+
+  .card {
+    @apply bg-gray-900 rounded-2xl overflow-hidden;
+  }
+
+  .input-field {
+    @apply bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:border-purple-500 w-full transition-colors;
+  }
+
+  .bottom-safe {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+
+  .top-safe {
+    padding-top: max(1rem, env(safe-area-inset-top));
+  }
+}
+
+.progress-bar {
+  height: 2px;
+  background: rgba(255,255,255,0.4);
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: white;
+  transition: width linear;
+}

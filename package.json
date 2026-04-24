@@ -1,0 +1,14 @@
+{
+  "name": "vibe",
+  "version": "1.0.0",
+  "description": "Vibe - Social Media Platform MVP",
+  "private": true,
+  "scripts": {
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "install:all": "cd backend && npm install && cd ../frontend && npm install",
+    "setup": "cd backend && npm install && npx prisma migrate dev --name init && cd ../frontend && npm install",
+    "build:frontend": "cd frontend && npm run build",
+    "start:backend": "cd backend && npm start"
+  }
+}
